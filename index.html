@@ -442,10 +442,12 @@
         async function syncToSheets(action, payload = {}) {
             if (!SHEETS_API_URL) return;
             try {
-                // แนบข้อมูลรูปภาพเฉพาะรายการที่ยังเป็น data:image เพื่อให้ Apps Script อัปโหลดขึ้น Drive ได้
+                // ส่งเฉพาะ URL รูปหรือ data:image ขนาดเล็ก เพื่อไม่ให้ POST ของ Apps Script ถูกตัด
                 const preparedProducts = Array.isArray(payload.products)
                     ? payload.products.map(p => {
-                        const isDataUrl = typeof p.image === 'string' && p.image.startsWith('data:image/');
+                        const imgStr = typeof p.image === 'string' ? p.image : '';
+                        const isSmallDataUrl = imgStr.startsWith('data:image/') && imgStr.length <= 45000;
+                        const safeImage = imgStr.startsWith('http') ? imgStr : (isSmallDataUrl ? imgStr : '');
                         return {
                             id: p.id,
                             name: p.name,
@@ -454,30 +456,41 @@
                             stock: Number(p.stock) || 0,
                             addedStock: Number(p.addedStock !== undefined ? p.addedStock : p.stock) || 0,
                             isNewAdded: Boolean(p.isNewAdded),
-                            image: isDataUrl ? '' : (p.image || ''),
-                            imageBase64: isDataUrl ? p.image : '',
-                            imageName: isDataUrl ? `${p.id || 'product'}.jpg` : ''
+                            image: safeImage
                         };
                     })
                     : undefined;
+
                 const bodyPayload = Object.assign({ action }, payload);
                 if (preparedProducts) {
                     bodyPayload.products = preparedProducts;
                 }
-                const payloadStr = JSON.stringify(bodyPayload);
-                // หาก payload ใหญ่มาก (เช่น รูปจากมือถือ) ให้ตัด imageBase64 ออกเพื่อไม่ให้ POST ตกหล่น
-                const finalPayloadStr = payloadStr.length > 1500000 && preparedProducts
-                    ? JSON.stringify(Object.assign({}, bodyPayload, {
-                        products: preparedProducts.map(p => Object.assign({}, p, { imageBase64: '' }))
-                    }))
-                    : payloadStr;
 
-                await fetch(SHEETS_API_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: finalPayloadStr
-                });
+                const serialized = JSON.stringify(bodyPayload);
+                const formBody = new URLSearchParams();
+                formBody.set('action', action);
+                formBody.set('payload', serialized);
+                if (payload.id) formBody.set('id', String(payload.id));
+                if (preparedProducts) formBody.set('products', JSON.stringify(preparedProducts));
+                if (Array.isArray(payload.orders)) formBody.set('orders', JSON.stringify(payload.orders));
+
+                console.log('[BY TOMMYSHOP] Syncing to Sheets:', action, 'bytes:', serialized.length);
+
+                if (serialized.length > 500000) {
+                    await fetch(SHEETS_API_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        body: formBody
+                    });
+                } else {
+                    await fetch(SHEETS_API_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: serialized
+                    });
+                }
+                showToast('ส่งข้อมูลไป Google Sheets แล้ว', 'success');
             } catch (err) {
                 console.error('Sheets sync error:', err);
                 showToast('ซิงก์ขึ้น Google Sheets ไม่สำเร็จ', 'warning');
