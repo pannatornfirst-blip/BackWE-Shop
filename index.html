@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ShopFlow TH - ระบบจัดการหลังบ้าน</title>
+    <title>BY TOMMYSHOP - ระบบจัดการหลังบ้าน</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Prompt -->
@@ -34,7 +34,7 @@
                 <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
             </div>
             <div class="text-left min-w-0">
-                <h1 class="text-base font-bold text-slate-900 leading-tight truncate">ShopFlow TH</h1>
+                <h1 class="text-base font-bold text-slate-900 leading-tight truncate">BY TOMMYSHOP</h1>
                 <p class="text-[11px] text-slate-500 -mt-0.5 truncate">กดเพื่อเปิด/ปิดเมนูหลังบ้าน</p>
             </div>
         </button>
@@ -52,7 +52,7 @@
                     <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-base font-bold text-slate-900 leading-tight truncate">ShopFlow TH</h1>
+                    <h1 class="text-base font-bold text-slate-900 leading-tight truncate">BY TOMMYSHOP</h1>
                     <p class="text-[11px] text-slate-500 -mt-0.5 truncate">ระบบจัดการหลังบ้าน</p>
                 </div>
             </button>
@@ -65,7 +65,7 @@
         <nav class="p-3 flex flex-col gap-1.5 flex-1">
             <button onclick="switchTab('admin')" id="nav-admin" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition bg-indigo-600 text-white shadow-sm w-full">
                 <i data-lucide="package-plus" class="w-4 h-4 shrink-0"></i>
-                <span>จัดการสินค้า</span>
+                <span>เพิ่มสินค้า</span>
             </button>
             <button onclick="switchTab('inventory')" id="nav-inventory" class="nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition text-slate-600 hover:bg-slate-100 relative w-full">
                 <i data-lucide="boxes" class="w-4 h-4 shrink-0"></i>
@@ -90,7 +90,7 @@
         <section id="tab-admin" class="space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-xl font-bold text-slate-900">จัดการสินค้า (หลังบ้าน)</h2>
+                    <h2 class="text-xl font-bold text-slate-900">เพิ่มสินค้า (หลังบ้าน)</h2>
                     <p class="text-sm text-slate-500">เพิ่มสินค้าใหม่ แก้ไขราคา หมวดหมู่ และลบรายการสินค้า</p>
                 </div>
                 <div class="flex items-center gap-2">
@@ -243,9 +243,12 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h2 class="text-xl font-bold text-slate-900">ออเดอร์ & จัดส่งสินค้า (หลังบ้าน)</h2>
-                    <p class="text-sm text-slate-500">ตรวจสอบคำสั่งซื้อ สลิปการโอนเงิน แพ็คสินค้า และเพิ่มเลข Tracking</p>
+                    <p class="text-sm text-slate-500">ตรวจสอบคำสั่งซื้อ สลิปการโอนเงิน แพ็คสินค้า และเพิ่มเลข Tracking (อ้างอิงชีต OrdersOrders)</p>
                 </div>
-                <div class="flex flex-wrap gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="manualRefresh()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-medium rounded-lg shadow-sm transition">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i><span>รีเฟรช</span>
+                    </button>
                     <button onclick="setOrderFilter('ALL')" id="ord-f-all" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-indigo-600 text-white transition">ทั้งหมด</button>
                     <button onclick="setOrderFilter('รอดำเนินการ')" id="ord-f-pending" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">รอดำเนินการ</button>
                     <button onclick="setOrderFilter('กำลังแพ็คสินค้า')" id="ord-f-packing" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition">กำลังแพ็ค</button>
@@ -324,7 +327,8 @@
                     <div class="flex items-center gap-3">
                         <div id="pm-img-preview-box" class="w-14 h-14 rounded-xl border border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0"><i data-lucide="image" class="w-5 h-5 text-slate-400"></i></div>
                         <div class="flex flex-wrap gap-1.5">
-                            <label class="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-medium rounded-xl cursor-pointer border border-indigo-200"><i data-lucide="images" class="w-3.5 h-3.5"></i><span>เลือกรูป</span><input type="file" accept="image/*" class="hidden" onchange="handleImageFileSelect(event)"></label>
+                            <label class="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-50 text-indigo-700 text-xs font-medium rounded-xl cursor-pointer border border-indigo-200"><i data-lucide="camera" class="w-3.5 h-3.5"></i><span>ถ่ายรูป</span><input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleImageFileSelect(event)"></label>
+                            <label class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 text-slate-700 text-xs font-medium rounded-xl cursor-pointer border border-slate-200"><i data-lucide="images" class="w-3.5 h-3.5"></i><span>เลือกรูป</span><input type="file" accept="image/*" class="hidden" onchange="handleImageFileSelect(event)"></label>
                             <button type="button" id="pm-img-clear-btn" onclick="clearSelectedImage()" class="hidden px-2.5 py-1.5 bg-rose-50 text-rose-600 text-xs rounded-xl">ลบ</button>
                         </div>
                     </div>
@@ -408,16 +412,17 @@
         let revenueChartInstance = null, categoryChartInstance = null, pendingDeleteProductId = null;
 
         function generateDefaultProducts() {
-            return [
-                { id: 'P101', name: 'หูฟังไร้สาย TWS Pro', category: 'อิเล็กทรอนิกส์', price: 890, stock: 18, image: '' },
-                { id: 'P102', name: 'เสื้อยืด Cotton Oversize', category: 'เสื้อผ้าและแฟชั่น', price: 290, stock: 32, image: '' },
-                { id: 'P103', name: 'กาแฟดริปคั่วกลาง (10 ซอง)', category: 'อาหารและเครื่องดื่ม', price: 250, stock: 4, image: '' },
-                { id: 'P104', name: 'แก้วเก็บความเย็น 500ml', category: 'ของใช้ในบ้าน', price: 390, stock: 15, image: '' },
-                { id: 'P105', name: 'เซรั่มบำรุงผิว Vitamin C', category: 'สุขภาพและความงาม', price: 450, stock: 3, image: '' },
-                { id: 'P106', name: 'คีย์บอร์ดไร้สาย Mini', category: 'อิเล็กทรอนิกส์', price: 1190, stock: 8, image: '' },
-                { id: 'P107', name: 'กระเป๋าผ้าแคนวาสมินิมอล', category: 'เสื้อผ้าและแฟชั่น', price: 199, stock: 0, image: '' },
-                { id: 'P108', name: 'ชาเขียวมัทฉะออร์แกนิค', category: 'อาหารและเครื่องดื่ม', price: 320, stock: 22, image: '' }
-            ];
+            return [];
+        }
+
+        function loadData() {
+            try {
+                const sp = localStorage.getItem(STORAGE_PRODUCTS), so = localStorage.getItem(STORAGE_ORDERS), sc = localStorage.getItem(STORAGE_CATEGORIES);
+                products = sp ? JSON.parse(sp) : [];
+                orders = so ? JSON.parse(so) : [];
+                const pc = sc ? JSON.parse(sc) : DEFAULT_CATEGORIES;
+                categories = Array.from(new Set([...DEFAULT_CATEGORIES, ...(Array.isArray(pc) ? pc : []), ...products.map(p => p.category).filter(Boolean)]));
+            } catch (e) { products = []; orders = []; categories = [...DEFAULT_CATEGORIES]; }
         }
 
         function loadData() {
@@ -436,18 +441,52 @@
 
         async function syncToSheets(action, payload = {}) {
             if (!SHEETS_API_URL) return;
-            try { await fetch(SHEETS_API_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, ...payload }) }); } catch (err) {}
+            try {
+                // แปลงรูป Base64 ขนาดใหญ่ให้สั้นลงเล็กน้อยหรือส่งเฉพาะ URL เพื่อไม่ให้ POST ของ Apps Script ล้มเหลว
+                const safeProducts = Array.isArray(payload.products)
+                    ? payload.products.map(p => ({
+                        ...p,
+                        image: (p.image && p.image.startsWith('data:') && p.image.length > 45000) ? '' : (p.image || '')
+                    }))
+                    : payload.products;
+                const bodyPayload = Object.assign({ action }, payload, safeProducts ? { products: safeProducts } : {});
+                await fetch(SHEETS_API_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(bodyPayload)
+                });
+            } catch (err) {
+                console.error('Sheets sync error:', err);
+                showToast('ซิงก์ขึ้น Google Sheets ไม่สำเร็จ', 'warning');
+            }
         }
 
         async function loadFromSheets() {
             if (!SHEETS_API_URL) return false;
             try {
-                const res = await fetch(`${SHEETS_API_URL}?action=all`, { method: 'GET' });
+                const res = await fetch(`${SHEETS_API_URL}?action=all&_t=${Date.now()}`, { method: 'GET' });
                 if (!res.ok) return false;
                 const data = await res.json();
                 if (!data || !data.ok) return false;
-                if (Array.isArray(data.products) && data.products.length > 0) { products = data.products; localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products)); }
-                if (Array.isArray(data.orders) && data.orders.length > 0) { orders = data.orders; localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders)); }
+                if (Array.isArray(data.products)) {
+                    // ใช้ข้อมูลจาก Google Sheet หลังบ้านเป็นหลัก (แก้ไข/ลบใน Sheet จะอัปเดตหน้าเว็บทันที)
+                    products = data.products.map(p => ({
+                        id: String(p.id),
+                        name: String(p.name || ''),
+                        category: String(p.category || 'อิเล็กทรอนิกส์'),
+                        price: Number(p.price) || 0,
+                        stock: Number(p.stock) || 0,
+                        addedStock: Number(p.addedStock !== undefined ? p.addedStock : p.stock) || 0,
+                        isNewAdded: p.isNewAdded === true || String(p.isNewAdded).toLowerCase() === 'true',
+                        image: String(p.image || '')
+                    }));
+                    localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products));
+                }
+                if (Array.isArray(data.orders)) {
+                    orders = data.orders;
+                    localStorage.setItem(STORAGE_ORDERS, JSON.stringify(orders));
+                }
                 return true;
             } catch (err) { return false; }
         }
@@ -532,7 +571,8 @@
         }
 
         function handleImageFileSelect(e) {
-            const f = e.target.files[0]; if (!f) return;
+            const f = e.target.files && e.target.files[0]; if (!f) return;
+            if (!f.type.startsWith('image/')) { showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น', 'warning'); e.target.value = ''; return; }
             const r = new FileReader();
             r.onload = ev => {
                 const img = new Image();
@@ -544,8 +584,14 @@
                     document.getElementById('pm-image-data').value = b64; document.getElementById('pm-image').value = '';
                     document.getElementById('pm-img-preview-box').innerHTML = `<img src="${b64}" class="w-full h-full object-cover">`;
                     document.getElementById('pm-img-clear-btn').classList.remove('hidden');
-                }; img.src = ev.target.result;
-            }; r.readAsDataURL(f);
+                    showToast('ถ่ายรูปและแนบรูปภาพเรียบร้อยแล้ว');
+                };
+                img.onerror = () => { showToast('ไม่สามารถอ่านรูปภาพจากกล้องได้', 'error'); };
+                img.src = ev.target.result;
+            };
+            r.onerror = () => { showToast('เกิดข้อผิดพลาดในการเปิดไฟล์รูปภาพ', 'error'); };
+            r.readAsDataURL(f);
+            e.target.value = '';
         }
         function handleImageUrlInput() {
             const url = document.getElementById('pm-image').value.trim();
@@ -629,8 +675,11 @@
         function closeDeleteModal() { pendingDeleteProductId = null; document.getElementById('delete-confirm-modal').classList.add('hidden'); }
         function confirmDeleteProduct() {
             if (!pendingDeleteProductId) return;
-            products = products.filter(p => p.id !== pendingDeleteProductId);
-            saveProducts(); closeDeleteModal(); refreshAllViews(); showToast('ลบสินค้าเรียบร้อยแล้ว', 'warning');
+            const idToDelete = pendingDeleteProductId;
+            products = products.filter(p => p.id !== idToDelete);
+            localStorage.setItem(STORAGE_PRODUCTS, JSON.stringify(products));
+            syncToSheets('deleteProduct', { id: idToDelete });
+            closeDeleteModal(); refreshAllViews(); showToast('ลบสินค้าเรียบร้อยแล้ว', 'warning');
         }
 
         function setInvFilter(f) {
