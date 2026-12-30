@@ -442,14 +442,19 @@
         async function syncToSheets(action, payload = {}) {
             if (!SHEETS_API_URL) return;
             try {
-                // แปลงรูป Base64 ขนาดใหญ่ให้สั้นลงเล็กน้อยหรือส่งเฉพาะ URL เพื่อไม่ให้ POST ของ Apps Script ล้มเหลว
-                const safeProducts = Array.isArray(payload.products)
-                    ? payload.products.map(p => ({
-                        ...p,
-                        image: (p.image && p.image.startsWith('data:') && p.image.length > 45000) ? '' : (p.image || '')
-                    }))
+                // แนบข้อมูลรูปภาพเฉพาะรายการที่ยังเป็น data:image เพื่อให้ Apps Script อัปโหลดขึ้น Drive ได้
+                const preparedProducts = Array.isArray(payload.products)
+                    ? payload.products.map(p => {
+                        const isDataUrl = typeof p.image === 'string' && p.image.startsWith('data:image/');
+                        return {
+                            ...p,
+                            image: isDataUrl ? '' : (p.image || ''),
+                            imageBase64: isDataUrl ? p.image : '',
+                            imageName: isDataUrl ? `${p.id || 'product'}.jpg` : ''
+                        };
+                    })
                     : payload.products;
-                const bodyPayload = Object.assign({ action }, payload, safeProducts ? { products: safeProducts } : {});
+                const bodyPayload = Object.assign({ action }, payload, preparedProducts ? { products: preparedProducts } : {});
                 await fetch(SHEETS_API_URL, {
                     method: 'POST',
                     mode: 'no-cors',
@@ -577,10 +582,16 @@
             r.onload = ev => {
                 const img = new Image();
                 img.onload = () => {
-                    const max = 600; let w = img.width, h = img.height;
+                    // ย่อขนาดรูปสำหรับมือถือให้พอดีกับการอัปโหลดขึ้น Google Drive / Sheets
+                    const max = 480; let w = img.width, h = img.height;
                     if (w > max || h > max) { if (w >= h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
                     const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
-                    const b64 = c.toDataURL('image/jpeg', 0.75);
+                    let quality = 0.65;
+                    let b64 = c.toDataURL('image/jpeg', quality);
+                    while (b64.length > 220000 && quality > 0.3) {
+                        quality -= 0.1;
+                        b64 = c.toDataURL('image/jpeg', quality);
+                    }
                     document.getElementById('pm-image-data').value = b64; document.getElementById('pm-image').value = '';
                     document.getElementById('pm-img-preview-box').innerHTML = `<img src="${b64}" class="w-full h-full object-cover">`;
                     document.getElementById('pm-img-clear-btn').classList.remove('hidden');
@@ -639,7 +650,17 @@
                 document.getElementById('pm-title').textContent = 'แก้ไขข้อมูลสินค้า';
                 document.getElementById('pm-name').value = p.name; populateCategorySelect(p.category);
                 document.getElementById('pm-price').value = p.price; document.getElementById('pm-stock').value = p.stock;
-                if (p.image) { document.getElementById('pm-img-preview-box').innerHTML = `<img src="${p.image}" class="w-full h-full object-cover">`; document.getElementById('pm-img-clear-btn').classList.remove('hidden'); }
+                if (p.image) {
+                    if (p.image.startsWith('data:')) {
+                        document.getElementById('pm-image-data').value = p.image;
+                        document.getElementById('pm-image').value = '';
+                    } else {
+                        document.getElementById('pm-image').value = p.image;
+                        document.getElementById('pm-image-data').value = '';
+                    }
+                    document.getElementById('pm-img-preview-box').innerHTML = `<img src="${p.image}" class="w-full h-full object-cover">`;
+                    document.getElementById('pm-img-clear-btn').classList.remove('hidden');
+                }
                 else clearSelectedImage();
             } else {
                 document.getElementById('pm-title').textContent = 'เพิ่มสินค้าใหม่';
