@@ -447,19 +447,36 @@
                     ? payload.products.map(p => {
                         const isDataUrl = typeof p.image === 'string' && p.image.startsWith('data:image/');
                         return {
-                            ...p,
+                            id: p.id,
+                            name: p.name,
+                            category: p.category,
+                            price: Number(p.price) || 0,
+                            stock: Number(p.stock) || 0,
+                            addedStock: Number(p.addedStock !== undefined ? p.addedStock : p.stock) || 0,
+                            isNewAdded: Boolean(p.isNewAdded),
                             image: isDataUrl ? '' : (p.image || ''),
                             imageBase64: isDataUrl ? p.image : '',
                             imageName: isDataUrl ? `${p.id || 'product'}.jpg` : ''
                         };
                     })
-                    : payload.products;
-                const bodyPayload = Object.assign({ action }, payload, preparedProducts ? { products: preparedProducts } : {});
+                    : undefined;
+                const bodyPayload = Object.assign({ action }, payload);
+                if (preparedProducts) {
+                    bodyPayload.products = preparedProducts;
+                }
+                const payloadStr = JSON.stringify(bodyPayload);
+                // หาก payload ใหญ่มาก (เช่น รูปจากมือถือ) ให้ตัด imageBase64 ออกเพื่อไม่ให้ POST ตกหล่น
+                const finalPayloadStr = payloadStr.length > 1500000 && preparedProducts
+                    ? JSON.stringify(Object.assign({}, bodyPayload, {
+                        products: preparedProducts.map(p => Object.assign({}, p, { imageBase64: '' }))
+                    }))
+                    : payloadStr;
+
                 await fetch(SHEETS_API_URL, {
                     method: 'POST',
                     mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(bodyPayload)
+                    body: finalPayloadStr
                 });
             } catch (err) {
                 console.error('Sheets sync error:', err);
